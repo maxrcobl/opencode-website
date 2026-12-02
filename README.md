@@ -4,6 +4,8 @@
 
 Bench Book is a small, local-only service tracker for a shelf of mechanical watches and film cameras. Add each item once, log when it was last serviced, and the page keeps the next due date in view.
 
+![Bench Book with three example items](docs/screenshot.png)
+
 ## What it does
 
 - Add a watch or camera with a last-service date and service interval in months.
