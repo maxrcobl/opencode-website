@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bench Book — service tracker for watches and cameras</title>
+  <meta name="description" content="A local one-screen service tracker for hobbyist watch and camera collectors.">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <p class="kicker">Bench Book · local service tracker</p>
+    <h1>Know what needs service next.</h1>
+    <p class="tagline">A one-screen log for the watches and cameras on your shelf.</p>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="intro-heading">
+      <div class="intro-copy">
+        <h2 id="intro-heading">The bench at a glance</h2>
+        <p>
+          Record when each piece was last serviced and how often it should be.
+          Bench Book does the date math and keeps the next job in view.
+        </p>
+      </div>
+      <dl class="summary" aria-label="Bench summary">
+        <div class="summary-card">
+          <dt>Items</dt>
+          <dd id="summary-total">0</dd>
+        </div>
+        <div class="summary-card summary-card--alert">
+          <dt>Overdue</dt>
+          <dd id="summary-overdue">0</dd>
+        </div>
+        <div class="summary-card summary-card--soon">
+          <dt>Due soon</dt>
+          <dd id="summary-soon">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add gear</h2>
+      <p class="section-hint">
+        Use the last known service date. A future date is rejected, and a blank
+        bench can be filled with three examples.
+      </p>
+
+      <form id="gear-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="gear-name">Name</label>
+            <input
+              id="gear-name"
+              name="name"
+              type="text"
+              maxlength="60"
+              autocomplete="off"
+              placeholder="e.g. Olympus OM-1"
+              required
+              aria-describedby="name-error"
+            >
+            <p class="field-error" id="name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="gear-type">Type</label>
+            <select id="gear-type" name="type">
+              <option value="watch">Watch</option>
+              <option value="camera">Camera</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="last-service">Last serviced</label>
+            <input
+              id="last-service"
+              name="lastService"
+              type="date"
+              required
+              aria-describedby="last-service-error"
+            >
+            <p class="field-error" id="last-service-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="interval">Interval (months)</label>
+            <input
+              id="interval"
+              name="interval"
+              type="number"
+              min="1"
+              max="120"
+              step="1"
+              value="24"
+              required
+              aria-describedby="interval-hint interval-error"
+            >
+            <p class="field-hint" id="interval-hint">1–120 months. Default 24.</p>
+            <p class="field-error" id="interval-error" hidden></p>
+          </div>
+
+          <div class="field field--wide">
+            <label for="notes">Note <span class="label-hint">(optional)</span></label>
+            <input
+              id="notes"
+              name="notes"
+              type="text"
+              maxlength="140"
+              autocomplete="off"
+              placeholder="e.g. CLA by previous owner"
+            >
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="button button--primary" type="submit">Add to bench</button>
+          <button class="button button--secondary" type="button" id="load-examples">Load examples</button>
+        </div>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="bench-heading">
+      <div class="bench-head">
+        <div>
+          <h2 id="bench-heading">Your bench</h2>
+          <p class="section-hint">Sorted by the next due date, earliest first.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filter gear by type">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="watch" aria-pressed="false">Watches</button>
+          <button type="button" data-filter="camera" aria-pressed="false">Cameras</button>
+        </div>
+      </div>
+
+      <p class="list-status" id="list-status" role="status" aria-live="polite">Showing 0 of 0 items.</p>
+      <p class="empty-state" id="empty-state">
+        Your bench is empty. Add a piece above, or load the examples to see how
+        the statuses work.
+      </p>
+      <ul class="gear-list" id="gear-list" aria-label="Gear on your bench"></ul>
+    </section>
+
+    <section class="panel how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How status works</h2>
+      <ul class="status-key">
+        <li><span class="status-pill status-pill--overdue">Overdue</span> the due date has passed.</li>
+        <li><span class="status-pill status-pill--soon">Due soon</span> due today or within the next 30 days.</li>
+        <li><span class="status-pill status-pill--ok">OK</span> more than 30 days away.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Local-only. Data stays in this browser. No accounts, tracking, or network calls.</p>
+  </footer>
+</body>
+</html>
