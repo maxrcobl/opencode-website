@@ -1,0 +1,73 @@
+name: Tester feedback
+description: Record what happened when you followed the README and tried Bench Book.
+title: "[Tester] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Bench Book. Please do not include personal data or secrets.
+        Record what you actually did, not what you think the app should do.
+
+  - type: input
+    id: tester
+    attributes:
+      label: Who tested it?
+      description: First name or initials is enough.
+      placeholder: Sam, Alex, or "classmate"
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Firefox 133 on Windows 11
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      description: The steps you followed from the README.
+      placeholder: I cloned the repo, ran the server, added a camera, filtered to watches, and reloaded the page.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: I expected the camera to still be there after reloading.
+    validations:
+      required: true
+
+  - type: textarea
+    id: happened
+    attributes:
+      label: What actually happened?
+      description: Include any error text you saw.
+      placeholder: The bench was empty after reload and the console showed...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How much did this affect you?
+      options:
+        - Blocked me from using the tool
+        - Confusing, but I worked around it
+        - Small annoyance or wording issue
+        - Suggestion, not a bug
+    validations:
+      required: true
+
+  - type: input
+    id: screenshot
+    attributes:
+      label: Screenshot or recording link (optional)
+      description: Paste a link only if it is safe to share publicly.
+      placeholder: https://...
+    validations:
+      required: false
