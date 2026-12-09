@@ -60,13 +60,22 @@ Directly opening `index.html` also works in most browsers. The local server is r
 
 ## Language and framework
 
-Plain **HTML, CSS, and JavaScript**. No dependencies, no CDN, no build step. The app is three files at the repository root:
+Plain **HTML, CSS, and JavaScript**. No dependencies, no CDN, no build step. The app is four files at the repository root:
 
 - `index.html` — semantic page structure, form, list container, live regions.
 - `style.css` — rustic workbench theme, responsive layout, visible focus.
-- `script.js` — state, validation, date math, rendering, and `localStorage`.
+- `tracker-core.js` — pure date, status, and validation logic shared by the page and the tests.
+- `script.js` — DOM wiring, form handling, rendering, and `localStorage`.
 
 This keeps setup to "serve the folder" and makes the whole tool easy to audit.
+
+## Tests
+
+`tests/tracker-core.test.js` uses Node's built-in test runner and covers date parsing, month-end clamping, status boundaries, validation, and saved-row filtering. It needs no package installation:
+
+```sh
+node --test
+```
 
 ## Data shape
 
@@ -94,6 +103,7 @@ Dates are treated as calendar dates in UTC for predictable arithmetic, and displ
 - Reloading restores the saved bench.
 - The layout works at 360 px and 1280 px widths, and every action is reachable by keyboard with a visible focus ring.
 - No console errors and no network requests after the page loads.
+- `node --test` passes, and CI stays green.
 
 ## Feedback loop (Checkpoint 3)
 

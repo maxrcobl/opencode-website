@@ -59,9 +59,15 @@ Clearing the site's browser data also clears the bench.
 
 ## Development
 
-The app is plain HTML, CSS, and JavaScript with no dependencies, so there is nothing to install or compile. Edit `index.html`, `style.css`, or `script.js`, then reload the page.
+The app is plain HTML, CSS, and JavaScript with no dependencies, so there is nothing to install or compile. Edit `index.html`, `style.css`, `tracker-core.js`, or `script.js`, then reload the page.
 
-CI runs on every pull request and push to `main`: required-file checks, `node --check script.js`, an external-asset check, and a local-server smoke test.
+`tracker-core.js` holds the pure date, status, and validation logic. Run the unit tests with Node's built-in test runner:
+
+```sh
+node --test
+```
+
+CI runs on every pull request and push to `main`: required-file checks, `node --check`, `node --test`, an external-asset check, and a local-server smoke test.
 
 ## Feedback
 
