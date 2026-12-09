@@ -34,6 +34,8 @@ Do not add features outside `SPEC.md` without asking first. In particular: no ac
 ## Code quality
 
 - `script.js` must not inject user text with `innerHTML`; build nodes with `createElement` or `textContent`.
+- Keep pure date, status, and validation logic in `tracker-core.js` so it can be tested in Node without a DOM.
+- Add or update tests in `tests/` whenever that logic changes, and run `node --test`.
 - Validate all user input at the boundary. Reject future service dates and intervals outside 1–120 months.
 - Do not let a bad date roll over to the wrong month; clamp to the last valid day.
 - Catch `localStorage` read/write errors. The app must not crash when storage is unavailable.
@@ -52,7 +54,7 @@ Do not add features outside `SPEC.md` without asking first. In particular: no ac
 - Use descriptive commit messages, for example `feat: add service-due calculation`.
 - Keep docs and implementation in separate PRs when practical.
 - Do not commit generated files, editor leftovers, or test screenshots that are not needed by the README.
-- Keep CI green. `.github/workflows/ci.yml` checks required files, JavaScript syntax, forbidden external assets, tracked `.env` files, and a local-server smoke test on every pull request and push to `main`.
+- Keep CI green. `.github/workflows/ci.yml` checks required files, JavaScript syntax, unit tests, forbidden external assets, tracked `.env` files, and a local-server smoke test on every pull request and push to `main`.
 
 ## Docs
 

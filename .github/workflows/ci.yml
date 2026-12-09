@@ -32,11 +32,13 @@ jobs:
           required=(
             index.html
             style.css
+            tracker-core.js
             script.js
             README.md
             SPEC.md
             AGENTS.md
             .gitignore
+            tests/tracker-core.test.js
             .github/ISSUE_TEMPLATE/tester-feedback.yml
           )
           for file in "${required[@]}"; do
@@ -47,7 +49,12 @@ jobs:
           done
 
       - name: Check JavaScript syntax
-        run: node --check script.js
+        run: |
+          node --check tracker-core.js
+          node --check script.js
+
+      - name: Run unit tests
+        run: node --test
 
       - name: Check for external assets and tracked env files
         run: |
@@ -83,8 +90,10 @@ jobs:
 
           curl --fail --silent http://127.0.0.1:8000/ -o /tmp/benchbook-index.html
           curl --fail --silent http://127.0.0.1:8000/style.css -o /tmp/benchbook-style.css
+          curl --fail --silent http://127.0.0.1:8000/tracker-core.js -o /tmp/benchbook-core.js
           curl --fail --silent http://127.0.0.1:8000/script.js -o /tmp/benchbook-script.js
 
           grep -q '<h1>' /tmp/benchbook-index.html
           grep -q 'body' /tmp/benchbook-style.css
+          grep -q 'BenchBookCore' /tmp/benchbook-core.js
           grep -q 'STORAGE_KEY' /tmp/benchbook-script.js
