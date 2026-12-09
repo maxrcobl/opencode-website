@@ -2,9 +2,21 @@
 (() => {
   "use strict";
 
+  const {
+    DAY_MS,
+    addMonths,
+    dueDateFor,
+    isStoredItem,
+    isoFromMs,
+    isoToday,
+    parseDateOnly,
+    plural,
+    statusFor,
+    todayUTC,
+    validateValues,
+  } = window.BenchBookCore;
+
   const STORAGE_KEY = "bench-book-items-v1";
-  const DUE_SOON_DAYS = 30;
-  const DAY_MS = 24 * 60 * 60 * 1000;
   const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "short",
@@ -72,7 +84,7 @@
     clearErrors();
 
     const values = readForm();
-    const errors = validate(values);
+    const errors = validateValues(values);
     if (Object.keys(errors).length > 0) {
       showErrors(errors);
       setFormStatus("Check the highlighted fields and try again.", true);
@@ -173,33 +185,6 @@
     };
   }
 
-  function validate(values) {
-    const errors = {};
-
-    if (!values.name) {
-      errors.name = "Enter a name for this piece.";
-    } else if (values.name.length > 60) {
-      errors.name = "Keep the name to 60 characters or fewer.";
-    }
-
-    const lastService = parseDateOnly(values.lastService);
-    if (!values.lastService) {
-      errors.lastService = "Choose the last service date.";
-    } else if (!lastService) {
-      errors.lastService = "Enter a valid calendar date.";
-    } else if (lastService > todayUTC()) {
-      errors.lastService = "The last service date cannot be in the future.";
-    }
-
-    if (!Number.isFinite(values.intervalMonths) || !Number.isInteger(values.intervalMonths)) {
-      errors.interval = "Use a whole number of months.";
-    } else if (values.intervalMonths < 1 || values.intervalMonths > 120) {
-      errors.interval = "Use an interval from 1 to 120 months.";
-    }
-
-    return errors;
-  }
-
   function showErrors(errors) {
     for (const key of Object.keys(fieldErrors)) {
       setFieldError(key, errors[key] || "");
@@ -270,22 +255,6 @@
       setFormStatus("Saved bench data could not be read. Starting with an empty bench.", true);
       return [];
     }
-  }
-
-  function isStoredItem(item) {
-    return Boolean(
-      item &&
-        typeof item === "object" &&
-        typeof item.name === "string" &&
-        item.name.trim().length > 0 &&
-        item.name.trim().length <= 60 &&
-        (item.type === "watch" || item.type === "camera") &&
-        typeof item.lastService === "string" &&
-        parseDateOnly(item.lastService) !== null &&
-        Number.isInteger(item.intervalMonths) &&
-        item.intervalMonths >= 1 &&
-        item.intervalMonths <= 120
-    );
   }
 
   function saveItems() {
@@ -414,43 +383,6 @@
     if (target) target.focus();
   }
 
-  function statusFor(item, today) {
-    const due = dueDateFor(item);
-    const days = Math.round((due - today) / DAY_MS);
-
-    if (days < 0) {
-      return {
-        status: "overdue",
-        label: "Overdue",
-        detail: days === -1 ? "1 day overdue" : `${Math.abs(days)} days overdue`,
-        due,
-        days,
-      };
-    }
-
-    if (days <= DUE_SOON_DAYS) {
-      return {
-        status: "soon",
-        label: "Due soon",
-        detail: days === 0 ? "Due today" : `Due in ${days} ${plural(days, "day")}`,
-        due,
-        days,
-      };
-    }
-
-    return {
-      status: "ok",
-      label: "OK",
-      detail: `Due in ${days} ${plural(days, "day")}`,
-      due,
-      days,
-    };
-  }
-
-  function dueDateFor(item) {
-    return addMonths(parseDateOnly(item.lastService), item.intervalMonths);
-  }
-
   function createSamples() {
     const today = todayUTC();
     return [
@@ -478,53 +410,8 @@
     ].map((item) => ({ ...item, id: makeId() }));
   }
 
-  function todayUTC() {
-    const now = new Date();
-    return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  }
-
-  function isoToday() {
-    return isoFromMs(todayUTC());
-  }
-
-  function isoFromMs(milliseconds) {
-    const date = new Date(milliseconds);
-    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
-  }
-
-  function parseDateOnly(value) {
-    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-    const [year, month, day] = value.split("-").map(Number);
-    const date = new Date(Date.UTC(year, month - 1, day));
-    if (
-      date.getUTCFullYear() !== year ||
-      date.getUTCMonth() !== month - 1 ||
-      date.getUTCDate() !== day
-    ) {
-      return null;
-    }
-    return date.getTime();
-  }
-
-  function addMonths(milliseconds, months) {
-    const date = new Date(milliseconds);
-    const totalMonths = date.getUTCFullYear() * 12 + date.getUTCMonth() + months;
-    const year = Math.floor(totalMonths / 12);
-    const monthIndex = totalMonths % 12;
-    const day = Math.min(date.getUTCDate(), daysInMonth(year, monthIndex));
-    return Date.UTC(year, monthIndex, day);
-  }
-
-  function daysInMonth(year, monthIndex) {
-    return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
-  }
-
   function formatDate(milliseconds) {
     return DATE_FORMATTER.format(milliseconds);
-  }
-
-  function plural(count, singular, pluralForm) {
-    return count === 1 ? singular : pluralForm || `${singular}s`;
   }
 
   function element(tag, className, text) {
@@ -538,10 +425,6 @@
     const wrapper = document.createElement("div");
     wrapper.append(element("dt", null, term), element("dd", null, description));
     list.append(wrapper);
-  }
-
-  function pad(number) {
-    return String(number).padStart(2, "0");
   }
 
   function makeId() {
