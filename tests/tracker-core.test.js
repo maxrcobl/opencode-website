@@ -6,8 +6,11 @@ const assert = require("node:assert/strict");
 const {
   DUE_SOON_DAYS,
   addMonths,
+  buildCalendar,
   daysInMonth,
   dueDateFor,
+  escapeIcsText,
+  formatIcsDate,
   isStoredItem,
   isoFromMs,
   isoToday,
@@ -185,4 +188,96 @@ test("isoFromMs and isoToday use UTC calendar dates", () => {
   assert.equal(isoFromMs(Date.UTC(2024, 11, 31)), "2024-12-31");
   assert.equal(todayUTC(new Date(2026, 2, 1, 23, 30)), Date.UTC(2026, 2, 1));
   assert.equal(isoToday(new Date(2026, 2, 1, 23, 30)), "2026-03-01");
+});
+
+test("escapeIcsText escapes calendars delimiters and newlines", () => {
+  assert.equal(escapeIcsText("a,b;c\\d\ne"), "a\\,b\\;c\\\\d\\ne");
+});
+
+test("formatIcsDate writes UTC dates as YYYYMMDD", () => {
+  assert.equal(formatIcsDate(ms("2024-03-01")), "20240301");
+  assert.equal(formatIcsDate(ms("2026-12-09")), "20261209");
+});
+
+test("buildCalendar emits sorted all-day events with the expected fields", () => {
+  const now = new Date(Date.UTC(2026, 2, 1, 12, 0, 0));
+  const calendar = buildCalendar(
+    [
+      makeItem({
+        id: "camera-1",
+        name: "Olympus OM-1",
+        type: "camera",
+        lastService: "2024-04-01",
+        notes: "Light seals replaced.",
+      }),
+      makeItem({
+        id: "watch-1",
+        name: "Brass field watch",
+        type: "watch",
+        lastService: "2024-03-01",
+        notes: "Hand-wound.",
+      }),
+    ],
+    { now }
+  );
+
+  assert.match(calendar, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(calendar, /END:VCALENDAR\r\n$/);
+  assert.match(calendar, /DTSTAMP:20260301T120000Z\r\n/);
+  assert.equal((calendar.match(/BEGIN:VEVENT/g) || []).length, 2);
+
+  const watchIndex = calendar.indexOf("SUMMARY:Service: Brass field watch");
+  const cameraIndex = calendar.indexOf("SUMMARY:Service: Olympus OM-1");
+  assert.ok(watchIndex > -1);
+  assert.ok(cameraIndex > watchIndex, "Events should be sorted by due date");
+
+  assert.match(calendar, /UID:watch-1-20260301@bench-book\.local/);
+  assert.match(calendar, /DTSTART;VALUE=DATE:20260301\r\n/);
+  assert.match(calendar, /DTEND;VALUE=DATE:20260302\r\n/);
+  assert.match(calendar, /DTSTART;VALUE=DATE:20260401\r\n/);
+  assert.match(calendar, /DTEND;VALUE=DATE:20260402\r\n/);
+  assert.match(calendar, /CATEGORIES:Watch/);
+  assert.match(calendar, /CATEGORIES:Camera/);
+
+  const unfolded = calendar.replace(/\r\n /g, "");
+  assert.match(unfolded, /DESCRIPTION:.*Last service: 2024-03-01/);
+  assert.match(unfolded, /DESCRIPTION:.*Interval: 24 months/);
+});
+
+test("buildCalendar escapes user text and keeps every folded line under 76 octets", () => {
+  const now = new Date(Date.UTC(2026, 2, 1, 12, 0, 0));
+  const calendar = buildCalendar(
+    [
+      makeItem({
+        id: "escape",
+        name: "Smith, Jones; Ltd\\Co",
+        notes: "First line\nSecond line",
+      }),
+    ],
+    { now }
+  );
+  const unfolded = calendar.replace(/\r\n /g, "");
+  const encoder = new TextEncoder();
+
+  assert.match(unfolded, /SUMMARY:Service: Smith\\, Jones\\; Ltd\\\\Co/);
+  assert.match(unfolded, /DESCRIPTION:.*First line\\nSecond line/);
+  for (const line of calendar.split("\r\n")) {
+    assert.ok(
+      encoder.encode(line).length <= 75,
+      `Calendar line exceeds 75 octets: ${line}`
+    );
+  }
+  assert.ok(calendar.includes("\r\n "), "Expected at least one folded line");
+});
+
+test("buildCalendar skips invalid dates and still returns a valid empty calendar", () => {
+  const now = new Date(Date.UTC(2026, 2, 1, 12, 0, 0));
+  const invalid = buildCalendar([makeItem({ lastService: "2024-02-30" })], { now });
+  const empty = buildCalendar([], { now });
+
+  assert.equal((invalid.match(/BEGIN:VEVENT/g) || []).length, 0);
+  assert.match(invalid, /BEGIN:VCALENDAR/);
+  assert.match(invalid, /END:VCALENDAR/);
+  assert.equal(empty.includes("BEGIN:VEVENT"), false);
+  assert.match(empty, /END:VCALENDAR\r\n$/);
 });

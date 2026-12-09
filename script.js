@@ -5,6 +5,7 @@
   const {
     DAY_MS,
     addMonths,
+    buildCalendar,
     dueDateFor,
     isStoredItem,
     isoFromMs,
@@ -31,6 +32,7 @@
   const intervalInput = document.getElementById("interval");
   const notesInput = document.getElementById("notes");
   const loadExamplesButton = document.getElementById("load-examples");
+  const exportCalendarButton = document.getElementById("export-calendar");
   const formStatus = document.getElementById("form-status");
   const gearList = document.getElementById("gear-list");
   const emptyState = document.getElementById("empty-state");
@@ -69,6 +71,7 @@
   function bindEvents() {
     form.addEventListener("submit", handleSubmit);
     loadExamplesButton.addEventListener("click", handleLoadExamples);
+    exportCalendarButton.addEventListener("click", handleExportCalendar);
     gearList.addEventListener("click", handleListClick);
 
     for (const button of filterButtons) {
@@ -173,6 +176,38 @@
         : `Examples were added for this session, but this browser could not save them.`,
       !saved
     );
+  }
+
+  function handleExportCalendar() {
+    if (state.items.length === 0) {
+      setFormStatus("Add gear before exporting a calendar.", true);
+      return;
+    }
+
+    try {
+      if (typeof URL.createObjectURL !== "function") {
+        throw new Error("Object URLs are not supported.");
+      }
+
+      const calendar = buildCalendar(state.items, { now: new Date() });
+      const blob = new Blob([calendar], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const filename = `bench-book-${isoToday()}.ics`;
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      setFormStatus(
+        `Exported ${state.items.length} ${plural(state.items.length, "service reminder")} to ${filename}.`
+      );
+    } catch {
+      setFormStatus("This browser could not create the calendar file.", true);
+    }
   }
 
   function readForm() {
