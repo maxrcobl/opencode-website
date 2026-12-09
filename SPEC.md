@@ -32,16 +32,17 @@ A collector with a few mechanical watches and film cameras has service dates spr
    - Non-numeric or out-of-range interval: inline error.
    - Corrupt saved data: start with an empty bench and announce it.
    - Storage unavailable or full: keep the in-memory list and announce that saving failed.
-10. **Provide examples.** A "Load examples" button adds three sample items so a new user can see all three statuses.
+10. **Export a calendar.** Download one all-day `.ics` event per item, using the next due date as the event date. Events are sorted by due date, include the item name and service details, and escape user text. The export always includes all items, regardless of the active filter.
+11. **Provide examples.** A "Load examples" button adds three sample items so a new user can see all three statuses.
 
 ## What the MVP does not do
 
 - No accounts, login, sync, or multi-device storage.
 - No server, database, or API.
-- No notifications, email, or calendar integration.
+- No notifications, email, or two-way calendar sync. The `.ics` export is a one-way download.
 - No editing of an existing item's name, type, date, interval, or note. Remove and re-add instead.
 - No photos, receipts, cost tracking, or repair history beyond the last service date.
-- No CSV import/export or printing.
+- No CSV import/export, spreadsheet export, or printing.
 - No LLM or AI feature. Nothing is sent over the network.
 - No deployment or hosting. It runs locally only.
 - No framework, bundler, package manager, or container.
@@ -64,14 +65,14 @@ Plain **HTML, CSS, and JavaScript**. No dependencies, no CDN, no build step. The
 
 - `index.html` — semantic page structure, form, list container, live regions.
 - `style.css` — rustic workbench theme, responsive layout, visible focus.
-- `tracker-core.js` — pure date, status, and validation logic shared by the page and the tests.
-- `script.js` — DOM wiring, form handling, rendering, and `localStorage`.
+- `tracker-core.js` — pure date, status, validation, and calendar-generation logic shared by the page and the tests.
+- `script.js` — DOM wiring, form handling, rendering, downloading, and `localStorage`.
 
 This keeps setup to "serve the folder" and makes the whole tool easy to audit.
 
 ## Tests
 
-`tests/tracker-core.test.js` uses Node's built-in test runner and covers date parsing, month-end clamping, status boundaries, validation, and saved-row filtering. It needs no package installation:
+`tests/tracker-core.test.js` uses Node's built-in test runner and covers date parsing, month-end clamping, status boundaries, validation, saved-row filtering, and `.ics` generation. It needs no package installation:
 
 ```sh
 node --test
@@ -90,6 +91,8 @@ node --test
 }
 ```
 
+The whole array is stored as one JSON value under the `localStorage` key `bench-book-items-v1`. It is scoped to the browser and origin, so there is no server copy and no sync. Clearing site data removes it.
+
 Dates are treated as calendar dates in UTC for predictable arithmetic, and displayed with `Intl.DateTimeFormat` in UTC so the day does not shift.
 
 ## Success criteria
@@ -100,6 +103,8 @@ Dates are treated as calendar dates in UTC for predictable arithmetic, and displ
 - Filter buttons show only the matching type and expose the pressed state.
 - Marking serviced changes the last-service date to today and the status recalculates.
 - An empty or future date, bad interval, and empty name are rejected with visible, announced errors.
+- Exporting produces a valid `VCALENDAR` with one all-day `VEVENT` per item, sorted by due date, and downloads a `.ics` file.
+- Exporting an empty bench shows a message and downloads nothing.
 - Reloading restores the saved bench.
 - The layout works at 360 px and 1280 px widths, and every action is reachable by keyboard with a visible focus ring.
 - No console errors and no network requests after the page loads.

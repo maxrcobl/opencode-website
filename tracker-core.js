@@ -95,6 +95,97 @@
     };
   }
 
+  function escapeIcsText(value) {
+    return String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r\n|\r|\n/g, "\\n")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,");
+  }
+
+  function formatIcsDate(milliseconds) {
+    const date = new Date(milliseconds);
+    return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}`;
+  }
+
+  function formatIcsDateTime(date) {
+    return (
+      `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+      `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
+    );
+  }
+
+  function foldIcsLine(line) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    let current = "";
+    let bytes = 0;
+
+    for (const character of line) {
+      const characterBytes = encoder.encode(character).length;
+      if (bytes + characterBytes > 75) {
+        parts.push(current);
+        current = ` ${character}`;
+        bytes = 1 + characterBytes;
+      } else {
+        current += character;
+        bytes += characterBytes;
+      }
+    }
+
+    parts.push(current);
+    return parts.join("\r\n");
+  }
+
+  function buildCalendar(items, options = {}) {
+    const now = options.now instanceof Date ? options.now : new Date();
+    const stamp = formatIcsDateTime(now);
+    const eventLines = items
+      .map((item) => ({ item, due: dueDateFor(item) }))
+      .filter(({ due }) => due !== null)
+      .sort((a, b) => a.due - b.due || a.item.name.localeCompare(b.item.name))
+      .flatMap(({ item, due }) => buildCalendarEvent(item, due, stamp));
+
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Bench Book//Service Tracker//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      `X-WR-CALNAME:${escapeIcsText(options.calendarName || "Bench Book service due dates")}`,
+      ...eventLines,
+      "END:VCALENDAR",
+    ];
+
+    return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
+  }
+
+  function buildCalendarEvent(item, due, stamp) {
+    const safeId = String(item.id || "item").replace(/[^A-Za-z0-9._-]/g, "-");
+    const description = [
+      "Bench Book service reminder.",
+      `Type: ${item.type === "watch" ? "Watch" : "Camera"}`,
+      `Last service: ${item.lastService}`,
+      `Interval: ${item.intervalMonths} ${plural(item.intervalMonths, "month")}`,
+      item.notes ? `Note: ${item.notes}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    return [
+      "BEGIN:VEVENT",
+      `UID:${safeId}-${formatIcsDate(due)}@bench-book.local`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${formatIcsDate(due)}`,
+      `DTEND;VALUE=DATE:${formatIcsDate(due + DAY_MS)}`,
+      `SUMMARY:${escapeIcsText(`Service: ${item.name}`)}`,
+      `DESCRIPTION:${escapeIcsText(description)}`,
+      `CATEGORIES:${item.type === "watch" ? "Watch" : "Camera"}`,
+      "TRANSP:TRANSPARENT",
+      "END:VEVENT",
+    ];
+  }
+
   function validateValues(values, today = todayUTC()) {
     const errors = {};
     const name = typeof values.name === "string" ? values.name.trim() : "";
@@ -151,8 +242,11 @@
     DAY_MS,
     DUE_SOON_DAYS,
     addMonths,
+    buildCalendar,
     daysInMonth,
     dueDateFor,
+    escapeIcsText,
+    formatIcsDate,
     isStoredItem,
     isoFromMs,
     isoToday,

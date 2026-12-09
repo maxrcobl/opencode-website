@@ -309,6 +309,19 @@ section {
   gap: 0.4rem;
 }
 
+.bench-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.bench-tools .button {
+  padding: 0.42rem 0.9rem;
+  font-size: 0.9rem;
+}
+
 .filters button {
   color: var(--ink);
   background: var(--parchment-soft);

@@ -94,6 +94,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:8000/script.js -o /tmp/benchbook-script.js
 
           grep -q '<h1>' /tmp/benchbook-index.html
+          grep -q 'export-calendar' /tmp/benchbook-index.html
           grep -q 'body' /tmp/benchbook-style.css
           grep -q 'BenchBookCore' /tmp/benchbook-core.js
           grep -q 'STORAGE_KEY' /tmp/benchbook-script.js
