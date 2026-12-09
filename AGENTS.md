@@ -4,9 +4,9 @@ These are the constraints given to the AI coding agent for this repository. Keep
 
 ## Scope
 
-Bench Book is a local service tracker for hobbyist watch and camera collectors. It does one thing: record each item's last service date and interval, then show what is due, due soon, or overdue.
+Bench Book is a local service tracker for hobbyist watch and camera collectors. It does one thing: record each item's last service date and interval, then show what is due, due soon, or overdue. It can also download those due dates as a one-way `.ics` calendar file.
 
-Do not add features outside `SPEC.md` without asking first. In particular: no accounts, sync, notifications, costs, photos, editing flow, import/export, or hosting.
+Do not add features outside `SPEC.md` without asking first. In particular: no accounts, sync, notifications, costs, photos, editing flow, CSV import/export, or hosting.
 
 ## Stack
 
@@ -34,7 +34,7 @@ Do not add features outside `SPEC.md` without asking first. In particular: no ac
 ## Code quality
 
 - `script.js` must not inject user text with `innerHTML`; build nodes with `createElement` or `textContent`.
-- Keep pure date, status, and validation logic in `tracker-core.js` so it can be tested in Node without a DOM.
+- Keep pure date, status, validation, and calendar-generation logic in `tracker-core.js` so it can be tested in Node without a DOM.
 - Add or update tests in `tests/` whenever that logic changes, and run `node --test`.
 - Validate all user input at the boundary. Reject future service dates and intervals outside 1–120 months.
 - Do not let a bad date roll over to the wrong month; clamp to the last valid day.
