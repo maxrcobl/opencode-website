@@ -52,6 +52,7 @@ Do not add features outside `SPEC.md` without asking first. In particular: no ac
 - Use descriptive commit messages, for example `feat: add service-due calculation`.
 - Keep docs and implementation in separate PRs when practical.
 - Do not commit generated files, editor leftovers, or test screenshots that are not needed by the README.
+- Keep CI green. `.github/workflows/ci.yml` checks required files, JavaScript syntax, forbidden external assets, tracked `.env` files, and a local-server smoke test on every pull request and push to `main`.
 
 ## Docs
 
