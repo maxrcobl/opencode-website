@@ -1,5 +1,7 @@
 # Bench Book
 
+[![CI](https://github.com/maxrcobl/opencode-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maxrcobl/opencode-website/actions/workflows/ci.yml)
+
 **Scope:** Hobbyist watch and camera collectors waste time remembering when each piece was last serviced. The smallest version is one screen that records each item's last service date and interval, then shows what is due, due soon, or overdue.
 
 Bench Book is a small, local-only service tracker for a shelf of mechanical watches and film cameras. Add each item once, log when it was last serviced, and the page keeps the next due date in view.
@@ -58,6 +60,8 @@ Clearing the site's browser data also clears the bench.
 ## Development
 
 The app is plain HTML, CSS, and JavaScript with no dependencies, so there is nothing to install or compile. Edit `index.html`, `style.css`, or `script.js`, then reload the page.
+
+CI runs on every pull request and push to `main`: required-file checks, `node --check script.js`, an external-asset check, and a local-server smoke test.
 
 ## Feedback
 
